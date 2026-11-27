@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFilters, sessionStart, buildQueries, normalize, filterBuys, summarize } from '../src/flow.js';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+// Load the pure flow-logic <script> block out of dashboard.html and run it in a sandbox.
+const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
+const code = html.match(/<script id="flow-logic">([\s\S]*?)<\/script>/)[1];
+const sandbox = { window: {}, URLSearchParams };
+vm.runInNewContext(code, sandbox);
+const { parseFilters, sessionStart, buildQueries, normalize, filterBuys, summarize, buildDashboard, demoAlerts } = sandbox.window.UWFlow;
 
 // Shape taken from a live /api/option-trades/flow-alerts response.
 const sample = {
@@ -59,4 +67,13 @@ test('summarize aggregates bought premium per ticker', () => {
   assert.equal(s.totals.bear, 2000000);
   assert.equal(s.netTickers[0].net, 1463336 - 2000000);
   assert.equal(s.timeline.length, 2);
+});
+
+test('buildDashboard on demo data produces every panel', () => {
+  const f = parseFilters({});
+  const from = sessionStart(1);
+  const d = buildDashboard(demoAlerts(from), f, from);
+  assert.ok(d.totals.bullCount + d.totals.bearCount > 0);
+  assert.ok(d.topBullTickers.length > 0 && d.topBearTickers.length > 0);
+  assert.ok(d.timeline.every((t) => t.time >= from.getTime()));
 });

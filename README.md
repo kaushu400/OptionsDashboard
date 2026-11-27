@@ -1,8 +1,16 @@
 # Whale Options Flow Dashboard
 
-A small Node.js dashboard showing the **largest bullish and bearish institutional-size options buying** in the market right now, built on [Unusual Whales](https://unusualwhales.com) flow alerts.
+A single HTML page showing the **largest bullish and bearish institutional-size options buying** in the market right now, built on [Unusual Whales](https://unusualwhales.com) flow alerts.
 
-It pulls fresh data each time the page loads or you click **Refresh**. Your API token stays on the server.
+Everything is in **`dashboard.html`**: there's no server and no build step. Open it in a browser from your disk, or host it on any static host (GitHub Pages, Netlify, Cloudflare Pages). It pulls fresh data each time it loads and whenever you click **Refresh**. Only Chart.js comes from a CDN.
+
+## Getting started
+
+1. Open `dashboard.html`. With nothing set, it shows **demo data** and a DEMO DATA badge.
+2. Open **Connection** at the top and paste your Unusual Whales API token (get one at <https://unusualwhales.com/dashboard/api>).
+3. Click **Save & load**.
+
+The token is saved only in that browser's local storage, or for the current tab only if you untick "Remember on this device". It is never written into the file. **Forget** erases it.
 
 ## What it shows
 
@@ -23,36 +31,17 @@ Calls bought this way count as **bullish** and puts as **bearish**. Only the ask
 
 > Ask-side buying is a proxy for direction. A large put purchase can be a hedge, and a block can be one leg of a bigger position. This dashboard is not investment advice.
 
-## Setup
+## Filters
 
-Requires Node 18 or newer. There are no npm dependencies.
+Filters sit above the charts and are saved in the URL, so a browser refresh keeps them: minimum premium, minimum ask-side %, window (today or the last 2, 3 or 5 sessions), maximum DTE, include ETFs, opening trades only, and exclude spreads.
 
-```bash
-cp .env.example .env    # then put your token in UW_API_TOKEN
-npm start               # http://localhost:3000
-```
+The window starts at 4:00 AM New York time on the first session in range. Weekends roll back to Friday. Exchange holidays are not modelled, so a holiday just shows fewer alerts. The API returns at most 500 alerts per side per request. If that cap is hit, the page warns you to raise the minimum premium.
 
-Get a token at <https://unusualwhales.com/dashboard/api>. Without a token, or with `npm run demo`, the server serves **synthetic demo data** and the page shows a DEMO DATA badge.
+## Proxy (only if the browser blocks direct calls)
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `UW_API_TOKEN` | none | Your Unusual Whales API token |
-| `PORT` | `3000` | HTTP port |
-| `CACHE_SECONDS` | `10` | Reuse an identical upstream response for this long, to protect your rate limit. Use `0` to always fetch fresh data. |
-| `UW_DEMO` | `0` | `1` forces demo data |
+Browsers only allow a page to call another site's API if that API sends CORS headers. If Unusual Whales doesn't send them, the page says the browser blocked the call. In that case, put a proxy in **Connection → Proxy server URL**. The page then calls `<proxy>/api/option-trades/flow-alerts`, keeping any path prefix and query string in the URL (for example `?key=...`).
 
-## Single-file version (`dashboard.html`)
-
-`dashboard.html` is the same dashboard as one HTML file, with no server needed. Open it from your disk, or host it for free on GitHub Pages, Netlify or any static host. Only Chart.js is loaded from a CDN.
-
-Open **Connection** at the top of the page and fill in:
-
-- **Unusual Whales API token:** saved only in that browser's local storage, or for the current tab only if you untick "Remember on this device". It is never written into the file. **Forget** erases it.
-- **Proxy server URL (optional):** the page calls `<proxy>/api/option-trades/flow-alerts` instead of `https://api.unusualwhales.com/...`. Any path prefix and query string in the URL (for example `?key=...`) are kept.
-
-With neither set, the page shows demo data.
-
-**When you need the proxy.** Browsers only allow a page to call another site's API if that API sends CORS headers. If Unusual Whales doesn't send them, the direct call fails and the page tells you to set a proxy. `proxy/cloudflare-worker.js` is a ready-made proxy for Cloudflare Workers (the free plan is enough):
+`proxy/cloudflare-worker.js` is a ready-made proxy for Cloudflare Workers (the free plan is enough):
 
 1. In the Cloudflare dashboard, go to **Workers & Pages → Create → Worker**, paste in `proxy/cloudflare-worker.js`, and deploy.
 2. Optional settings (**Settings → Variables and Secrets**):
@@ -63,25 +52,20 @@ With neither set, the page shows demo data.
 
 The proxy only forwards GET requests to the flow-alerts route.
 
-**Editing.** `dashboard.html` is generated. Edit the sources (`src/`, `public/`, `standalone/`), then run `npm run build`.
+## Tests
 
-## Filters
+Requires Node 18 or newer. There are no npm dependencies.
 
-Filters sit above the charts and are saved in the URL, so a browser refresh keeps them: minimum premium, minimum ask-side %, window (today or the last 2, 3 or 5 sessions), maximum DTE, include ETFs, opening trades only, and exclude spreads.
+```bash
+npm test
+```
 
-The window starts at 4:00 AM New York time on the first session in range. Weekends roll back to Friday. Exchange holidays are not modelled, so a holiday just shows fewer alerts. The API returns at most 500 alerts per side per request. If that cap is hit, the page warns you to raise the minimum premium.
+The tests load the `<script id="flow-logic">` block straight from `dashboard.html` (filters, session window, classification, aggregation) and exercise the proxy Worker.
 
-## Project layout
+## Files
 
 ```
-dashboard.html   generated single-file version (npm run build)
-server.js        HTTP server: static files + /api/flow
-src/flow.js      filters, query building, normalization, bull/bear aggregation (pure, tested)
-src/uw.js        Unusual Whales REST client with a short response cache
-src/demo.js      synthetic data for running without a token
-standalone/      connection panel + browser data source for dashboard.html
-scripts/         build-standalone.mjs
-proxy/           cloudflare-worker.js: optional CORS proxy
-public/          index.html, app.js (Chart.js 4.4.1 from cdnjs), styles.css (light + dark)
-test/            node:test unit tests (npm test)
+dashboard.html             the dashboard (HTML, CSS and JavaScript in one file)
+proxy/cloudflare-worker.js optional CORS proxy
+test/                      node:test unit tests
 ```

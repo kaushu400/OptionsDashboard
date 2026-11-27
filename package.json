@@ -1,14 +1,10 @@
 {
   "name": "options-whale-dashboard",
   "version": "1.0.0",
-  "description": "Real-time dashboard of the largest bullish and bearish institutional options buying, powered by Unusual Whales flow alerts.",
-  "main": "server.js",
+  "description": "Single-page dashboard of the largest bullish and bearish institutional options buying, powered by Unusual Whales flow alerts.",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "demo": "UW_DEMO=1 node server.js",
-    "test": "node --test test/*.test.js",
-    "build": "node scripts/build-standalone.mjs"
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=18"
