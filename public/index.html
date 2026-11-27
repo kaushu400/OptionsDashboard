@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Whale Options Flow</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Whale Options Flow</h1>
+      <p class="sub">Largest institutional-size options <strong>buying</strong> from Unusual Whales flow alerts. Calls bought at the ask count as bullish, puts bought at the ask as bearish.</p>
+    </div>
+    <div class="status">
+      <span id="demo-badge" class="badge demo" hidden>DEMO DATA</span>
+      <span id="as-of">Loading…</span>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="theme" type="button">Dark mode</button>
+    </div>
+  </header>
+
+  <form id="filters" class="filters">
+    <label>Min premium
+      <select name="min_premium">
+        <option value="250000">$250K</option>
+        <option value="500000" selected>$500K</option>
+        <option value="1000000">$1M</option>
+        <option value="2500000">$2.5M</option>
+        <option value="5000000">$5M</option>
+      </select>
+    </label>
+    <label>Bought at ask ≥
+      <select name="min_ask_perc">
+        <option value="0.6" selected>60%</option>
+        <option value="0.7">70%</option>
+        <option value="0.8">80%</option>
+        <option value="0.9">90%</option>
+      </select>
+    </label>
+    <label>Window
+      <select name="days">
+        <option value="1" selected>Today</option>
+        <option value="2">2 sessions</option>
+        <option value="3">3 sessions</option>
+        <option value="5">5 sessions</option>
+      </select>
+    </label>
+    <label>Max DTE
+      <select name="max_dte">
+        <option value="730" selected>Any</option>
+        <option value="7">≤ 7 days</option>
+        <option value="45">≤ 45 days</option>
+        <option value="180">≤ 180 days</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="include_etfs" checked /> Include ETFs</label>
+    <label class="check"><input type="checkbox" name="opening_only" /> Opening trades only</label>
+    <label class="check"><input type="checkbox" name="exclude_multileg" checked /> Exclude spreads</label>
+  </form>
+
+  <div id="error" class="error" hidden></div>
+  <div id="warn" class="warn" hidden></div>
+
+  <section class="kpis">
+    <div class="kpi"><span class="label">▲ Bullish premium bought</span><span class="value" id="k-bull">–</span><span class="foot" id="k-bull-n"></span></div>
+    <div class="kpi"><span class="label">▼ Bearish premium bought</span><span class="value" id="k-bear">–</span><span class="foot" id="k-bear-n"></span></div>
+    <div class="kpi"><span class="label">Bullish share</span><span class="value" id="k-share">–</span>
+      <div class="meter" aria-hidden="true"><span id="k-meter"></span></div></div>
+    <div class="kpi"><span class="label">Tickers with whale buying</span><span class="value" id="k-tickers">–</span><span class="foot" id="k-window"></span></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Net whale sentiment by ticker</h2>
+    <p class="hint">Bullish call premium minus bearish put premium, for the 16 tickers with the largest net imbalance.</p>
+    <div class="chart tall"><canvas id="c-net" aria-label="Net premium by ticker"></canvas></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>▲ Most bullish: call premium bought</h2>
+      <div class="chart"><canvas id="c-bull" aria-label="Top bullish tickers"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>▼ Most bearish: put premium bought</h2>
+      <div class="chart"><canvas id="c-bear" aria-label="Top bearish tickers"></canvas></div>
+    </section>
+  </div>
+
+  <section class="card wide">
+    <h2>Whale orders through the session</h2>
+    <p class="hint">Each dot is one flow alert. Height is the premium bought, size is contracts.</p>
+    <div class="chart"><canvas id="c-time" aria-label="Whale orders over time"></canvas></div>
+  </section>
+
+  <div class="grid2 tables">
+    <section class="card">
+      <h2>▲ Largest bullish orders</h2>
+      <div class="table-wrap"><table id="t-bull"></table></div>
+    </section>
+    <section class="card">
+      <h2>▼ Largest bearish orders</h2>
+      <div class="table-wrap"><table id="t-bear"></table></div>
+    </section>
+  </div>
+
+  <footer>Data: Unusual Whales flow alerts. Ask-side buying is a proxy for direction, and a block can be a hedge or part of a larger position. This is not investment advice.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
