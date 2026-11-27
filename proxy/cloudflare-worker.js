@@ -6,7 +6,7 @@
 //                   needs no token. Anyone who knows the proxy URL can then use your quota,
 //                   so also set ACCESS_KEY or keep the URL private.
 //   ALLOWED_ORIGIN  (optional) e.g. https://you.github.io. Default "*" (any site).
-//                   Use "null" to allow dashboard.html opened straight from your disk.
+//                   Use "null" to allow index.html opened straight from your disk.
 //   ACCESS_KEY      (optional) If set, callers must send it as ?key=... on the proxy URL,
 //                   e.g. proxy URL https://uw-proxy.you.workers.dev/?key=abc123 in the page.
 // Only the flow-alerts route is forwarded (see ALLOWED_PATHS).

@@ -2,11 +2,13 @@
 
 A single HTML page showing the **largest bullish and bearish institutional-size options buying** in the market right now, built on [Unusual Whales](https://unusualwhales.com) flow alerts.
 
-Everything is in **`dashboard.html`**: there's no server and no build step. Open it in a browser from your disk, or host it on any static host (GitHub Pages, Netlify, Cloudflare Pages). It pulls fresh data each time it loads and whenever you click **Refresh**. Only Chart.js comes from a CDN.
+Everything is in **`index.html`**: there's no server and no build step. Open it in a browser from your disk, or host it on any static host (GitHub Pages, Netlify, Cloudflare Pages). It pulls fresh data each time it loads and whenever you click **Refresh**. Only Chart.js comes from a CDN.
+
+**Live site:** <https://kaushu400.github.io/OptionsDashboard/> (GitHub Pages from the `main` branch).
 
 ## Getting started
 
-1. Open `dashboard.html`. With nothing set, it shows **demo data** and a DEMO DATA badge.
+1. Open `index.html`. With nothing set, it shows **demo data** and a DEMO DATA badge.
 2. Open **Connection** at the top and paste your Unusual Whales API token (get one at <https://unusualwhales.com/dashboard/api>).
 3. Click **Save & load**.
 
@@ -60,12 +62,12 @@ Requires Node 18 or newer. There are no npm dependencies.
 npm test
 ```
 
-The tests load the `<script id="flow-logic">` block straight from `dashboard.html` (filters, session window, classification, aggregation) and exercise the proxy Worker.
+The tests load the `<script id="flow-logic">` block straight from `index.html` (filters, session window, classification, aggregation) and exercise the proxy Worker.
 
 ## Files
 
 ```
-dashboard.html             the dashboard (HTML, CSS and JavaScript in one file)
+index.html                 the dashboard (HTML, CSS and JavaScript in one file)
 proxy/cloudflare-worker.js optional CORS proxy
 test/                      node:test unit tests
 ```

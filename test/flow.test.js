@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-// Load the pure flow-logic <script> block out of dashboard.html and run it in a sandbox.
-const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
+// Load the pure flow-logic <script> block out of index.html and run it in a sandbox.
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const code = html.match(/<script id="flow-logic">([\s\S]*?)<\/script>/)[1];
 const sandbox = { window: {}, URLSearchParams };
 vm.runInNewContext(code, sandbox);
