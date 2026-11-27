@@ -241,22 +241,29 @@
   }
 
   // ---------- load ----------
+  async function serverSource(query) {
+    const res = await fetch(`/api/flow?${query}`, { cache: 'no-store' });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+    return d;
+  }
+  window.reloadFlow = load;
+
   async function load() {
     const btn = $('refresh');
     btn.disabled = true;
     btn.textContent = 'Loading…';
     $('error').hidden = true;
     try {
-      const res = await fetch(`/api/flow?${currentQuery()}`, { cache: 'no-store' });
-      const d = await res.json();
-      if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+      // The single-file build swaps in its own source (direct API or proxy) via window.FLOW_SOURCE.
+      const d = window.FLOW_SOURCE ? await window.FLOW_SOURCE(currentQuery()) : await serverSource(currentQuery());
       lastData = d;
       $('demo-badge').hidden = !d.demo;
       $('as-of').textContent = `Updated ${new Date(d.asOf).toLocaleTimeString()}`;
       const warn = $('warn');
       warn.hidden = !(d.demo || d.truncated);
       warn.textContent = d.demo
-        ? 'Showing synthetic demo data. Add UW_API_TOKEN to .env and restart the server for live Unusual Whales flow.'
+        ? d.demoNote || 'Showing synthetic demo data. Add UW_API_TOKEN to .env and restart the server for live Unusual Whales flow.'
         : 'The API returned its maximum of 500 alerts per side. Raise the minimum premium to see the complete window.';
       render(d);
     } catch (e) {

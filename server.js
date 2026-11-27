@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFilters, sessionStart, buildQueries, normalize, filterBuys, summarize } from './src/flow.js';
+import { parseFilters, sessionStart, buildQueries, buildDashboard } from './src/flow.js';
 import { getFlowAlerts, UwError } from './src/uw.js';
 import { demoAlerts } from './src/demo.js';
 
@@ -41,16 +41,7 @@ async function flowHandler(query) {
     raw = [...calls, ...puts];
     raw.truncated = calls.length >= 500 || puts.length >= 500;
   }
-  const now = Date.now();
-  const trades = filterBuys(raw.map((a) => normalize(a, now)), f).filter((t) => t.time >= from.getTime());
-  return {
-    asOf: new Date(now).toISOString(),
-    from: from.toISOString(),
-    demo: DEMO,
-    truncated: Boolean(raw.truncated),
-    filters: f,
-    ...summarize(trades),
-  };
+  return { ...buildDashboard(raw, f, from), demo: DEMO, truncated: Boolean(raw.truncated) };
 }
 
 const server = http.createServer(async (req, res) => {

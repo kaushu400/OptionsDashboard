@@ -197,3 +197,14 @@ export function summarize(trades, { topN = 10, tradeRows = 15 } = {}) {
       .sort((a, b) => a.time - b.time),
   };
 }
+
+/** Raw API alerts -> dashboard payload. Shared by the Node server and the single-file page. */
+export function buildDashboard(raw, f, from, now = Date.now()) {
+  const trades = filterBuys(raw.map((a) => normalize(a, now)), f).filter((t) => t.time >= from.getTime());
+  return {
+    asOf: new Date(now).toISOString(),
+    from: from.toISOString(),
+    filters: f,
+    ...summarize(trades),
+  };
+}
